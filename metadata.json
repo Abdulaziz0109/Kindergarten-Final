@@ -1,0 +1,7 @@
+{
+  "name": "SmartDMTT",
+  "description": "Maktabgacha ta'lim tashkilotlarini boshqarish va monitoring qilish platformasi",
+  "requestFramePermissions": [
+    "geolocation"
+  ]
+}

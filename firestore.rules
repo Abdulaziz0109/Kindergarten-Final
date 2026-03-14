@@ -1,0 +1,67 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        ((request.auth.token.email == "mruzbekinfo@gmail.com" && request.auth.token.email_verified == true) ||
+         (exists(/databases/$(database)/documents/users/$(request.auth.uid)) && 
+          get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin'));
+    }
+
+    function isValidString(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+
+    // ===============================================================
+    // Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow read, write: if isOwner(userId) || isAdmin();
+    }
+
+    match /kindergartens/{kindergartenId} {
+      allow read: if isAuthenticated();
+      allow write: if isAdmin();
+    }
+
+    match /children/{childId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidString(request.resource.data.fullName, 2, 100);
+      allow delete: if isAuthenticated();
+    }
+
+    match /clubs/{clubId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && isValidString(request.resource.data.name, 2, 100);
+      allow delete: if isAuthenticated();
+    }
+
+    match /attendance/{attendanceId} {
+      allow read, write: if isAuthenticated();
+    }
+
+    match /payments/{paymentId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated() && request.resource.data.amount is number;
+      allow delete: if isAuthenticated();
+    }
+
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}

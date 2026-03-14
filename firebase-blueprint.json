@@ -1,0 +1,113 @@
+{
+  "entities": {
+    "kindergartens": {
+      "title": "Kindergarten",
+      "description": "Maktabgacha ta'lim tashkiloti",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "MTT nomi" },
+        "region": { "type": "string", "description": "Viloyat" },
+        "district": { "type": "string", "description": "Tuman" },
+        "address": { "type": "string", "description": "Manzil" },
+        "latitude": { "type": "number" },
+        "longitude": { "type": "number" },
+        "directorId": { "type": "string", "description": "Direktor UID" }
+      },
+      "required": ["name", "region", "district", "directorId"]
+    },
+    "children": {
+      "title": "Child",
+      "description": "Bog'cha tarbiyalanuvchisi",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "birthDate": { "type": "string", "format": "date" },
+        "gender": { "type": "string", "enum": ["male", "female"] },
+        "groupId": { "type": "string" },
+        "kindergartenId": { "type": "string" },
+        "parentId": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] }
+      },
+      "required": ["fullName", "birthDate", "kindergartenId", "status"]
+    },
+    "clubs": {
+      "title": "Club",
+      "description": "To'garak",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "teacherId": { "type": "string" },
+        "kindergartenId": { "type": "string" },
+        "price": { "type": "number" },
+        "capacity": { "type": "number" },
+        "schedule": { "type": "string" }
+      },
+      "required": ["name", "kindergartenId", "price"]
+    },
+    "attendance": {
+      "title": "Attendance",
+      "description": "Kunlik davomat",
+      "type": "object",
+      "properties": {
+        "childId": { "type": "string" },
+        "date": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["present", "absent"] },
+        "markedBy": { "type": "string" }
+      },
+      "required": ["childId", "date", "status"]
+    },
+    "payments": {
+      "title": "Payment",
+      "description": "To'lov",
+      "type": "object",
+      "properties": {
+        "childId": { "type": "string" },
+        "serviceType": { "type": "string", "enum": ["kindergarten", "club"] },
+        "amount": { "type": "number" },
+        "dueDate": { "type": "string", "format": "date" },
+        "status": { "type": "string", "enum": ["pending", "paid", "cancelled"] }
+      },
+      "required": ["childId", "amount", "status"]
+    },
+    "users": {
+      "title": "User",
+      "description": "Tizim foydalanuvchisi",
+      "type": "object",
+      "properties": {
+        "fullName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "role": { "type": "string", "enum": ["admin", "director", "teacher", "parent", "guest"] },
+        "kindergartenId": { "type": "string" },
+        "status": { "type": "string", "enum": ["active", "inactive"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["fullName", "email", "role"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "users",
+      "description": "Foydalanuvchi profillari"
+    },
+    "/kindergartens/{kindergartenId}": {
+      "schema": "kindergartens",
+      "description": "MTT ma'lumotlari"
+    },
+    "/children/{childId}": {
+      "schema": "children",
+      "description": "Bolalar ma'lumotlari"
+    },
+    "/clubs/{clubId}": {
+      "schema": "clubs",
+      "description": "To'garaklar"
+    },
+    "/attendance/{attendanceId}": {
+      "schema": "attendance",
+      "description": "Davomat yozuvlari"
+    },
+    "/payments/{paymentId}": {
+      "schema": "payments",
+      "description": "To'lovlar"
+    }
+  }
+}
